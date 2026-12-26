@@ -1,0 +1,13 @@
+{
+  "name": "drop-clipboard",
+  "version": "1.0.0",
+  "description": "Lightweight, zero-dependency personal clipboard and file transfer web app with real-time WebSocket sync.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "license": "MIT"
+}

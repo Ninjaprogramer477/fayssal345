@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="description" content="Personal instant clipboard and file transfer between your devices." />
+  <title>Drop — Clipboard &amp; Files</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 4v12" />
+            <path d="m7 11 5 5 5-5" />
+            <path d="M5 20h14" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Drop</h1>
+          <span class="brand-sub">Personal Clipboard</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="status-pill" id="statusPill" title="Connecting to live sync...">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">Connecting…</span>
+        </div>
+
+        <button class="btn btn-ghost btn-sm" id="connectBtn" type="button" aria-haspopup="dialog" aria-controls="connectModal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="7" y="2" width="10" height="20" rx="2" />
+            <path d="M12 18h.01" />
+          </svg>
+          <span>Connect</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Composer Column -->
+    <section class="composer" aria-label="Send text or files">
+      <!-- Text Card -->
+      <div class="card composer-card">
+        <div class="card-header">
+          <h2 class="card-title">Share text or link</h2>
+          <button class="btn btn-subtle btn-xs" id="pasteBtn" type="button" title="Paste from clipboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="8" y="2" width="8" height="4" rx="1" />
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+            </svg>
+            <span>Paste</span>
+          </button>
+        </div>
+
+        <textarea
+          id="textInput"
+          class="text-input"
+          placeholder="Paste text, links, or code snippets… (Ctrl+V screenshots too)"
+          rows="5"
+          spellcheck="false"
+        ></textarea>
+
+        <div class="composer-footer">
+          <span class="composer-hint" id="composerHint">Ctrl+Enter to send</span>
+          <div class="composer-buttons">
+            <button class="btn btn-ghost btn-sm hidden" id="clearInputBtn" type="button">Clear</button>
+            <button class="btn btn-primary" id="sendTextBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m22 2-7 20-4-9-9-4Z" />
+                <path d="M22 2 11 13" />
+              </svg>
+              <span>Send</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- File Upload Card -->
+      <div class="card upload-card">
+        <div class="card-header">
+          <h2 class="card-title">Send files</h2>
+          <span class="limit-label" id="limitLabel">Any file type</span>
+        </div>
+
+        <input type="file" id="fileInput" multiple hidden />
+
+        <button class="dropzone" id="dropzone" type="button">
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+          </div>
+          <span class="dropzone-title">Drop files here or click to upload</span>
+          <span class="dropzone-sub">Images, APKs, PDFs, ZIPs, videos, anything</span>
+        </button>
+
+        <div class="upload-queue" id="uploadQueue" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- History Column -->
+    <section class="history" aria-label="Shared history">
+      <div class="history-toolbar">
+        <div class="filter-tabs" role="tablist" aria-label="Filter history">
+          <button class="tab active" type="button" role="tab" aria-selected="true" data-filter="all">
+            All <span class="tab-count" id="countAll">0</span>
+          </button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-filter="text">
+            Text <span class="tab-count" id="countText">0</span>
+          </button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-filter="file">
+            Files <span class="tab-count" id="countFile">0</span>
+          </button>
+        </div>
+
+        <button class="btn btn-danger-ghost btn-sm" id="clearAllBtn" type="button" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18" />
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+            <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+          </svg>
+          <span id="clearAllLabel">Clear All</span>
+        </button>
+      </div>
+
+      <div class="history-list" id="historyList"></div>
+
+      <div class="empty-state hidden" id="emptyState">
+        <div class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+            <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z" />
+          </svg>
+        </div>
+        <p class="empty-title" id="emptyTitle">Nothing shared yet</p>
+        <p class="empty-sub" id="emptySub">Send a note or drop a file to see it appear instantly on all your devices.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Full-Window Drag Overlay -->
+  <div class="drag-overlay hidden" id="dragOverlay" aria-hidden="true">
+    <div class="drag-overlay-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="17 8 12 3 7 8" />
+        <line x1="12" y1="3" x2="12" y2="15" />
+      </svg>
+      <span>Release to upload</span>
+    </div>
+  </div>
+
+  <!-- Connect Phone Modal -->
+  <div class="modal-backdrop hidden" id="connectModal" role="dialog" aria-modal="true" aria-labelledby="connectTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="connectTitle">Connect another device</h2>
+        <button class="icon-btn" id="closeConnectModal" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="modal-desc">Open one of these URLs on your phone or tablet connected to the same Wi-Fi network:</p>
+      <div class="url-list" id="urlList"></div>
+      <p class="modal-tip">Tip: On mobile, open the browser menu and tap <strong>Add to Home Screen</strong> for instant app-like access.</p>
+    </div>
+  </div>
+
+  <!-- Image Preview Lightbox -->
+  <div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview">
+    <div class="lightbox-bar">
+      <span class="lightbox-name" id="lightboxName"></span>
+      <div class="lightbox-actions">
+        <a class="btn btn-primary btn-sm" id="lightboxDownload" download>Download</a>
+        <button class="icon-btn" id="closeLightbox" type="button" aria-label="Close preview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <img id="lightboxImg" alt="Preview" />
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
